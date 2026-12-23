@@ -1,4 +1,4 @@
-name: DEV-01 checks
+name: DEV-02 checks
 
 on:
   push:

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Cafe Assistant</title>
+  <link rel="stylesheet" href="ui.css">
+  <script src="learning.js" type="module"></script>
+</head>
+<body class="options learning">
+  <main>
+    <header class="heading">
+      <h1 data-label="learning">문체 학습</h1>
+      <a href="options.html" data-label="settings">설정</a>
+    </header>
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <label class="checkbox">
+      <input id="enable-learning" type="checkbox" disabled>
+      <span data-label="consent">직접 작성했거나 이용 권한이 있는 댓글의 로컬 저장·분석에 동의합니다.</span>
+    </label>
+    <section>
+      <h2 data-label="profiles">프로필</h2>
+      <div class="columns">
+        <label><span data-label="active-profile">현재 프로필</span><select id="current-profile"></select></label>
+        <label><span data-label="profile-name">이름</span><input id="profile-name" maxlength="48" disabled></label>
+      </div>
+      <div class="actions">
+        <button id="create-profile" type="button" disabled data-label="create-profile">만들기</button>
+        <button id="save-profile" type="button" data-label="save-profile">이름·설정 저장</button>
+        <button id="clone-profile" type="button" data-label="clone-profile">복제</button>
+        <button id="delete-profile" type="button" data-label="delete-profile">삭제</button>
+      </div>
+      <label><span data-label="default-profile">기본 프로필</span><select id="default-profile"></select></label>
+    </section>
+    <section id="details" hidden>
+      <h2 data-label="analysis">문체 분석</h2>
+      <p id="learning-summary" class="meta"></p>
+      <div class="columns">
+        <label><span data-label="analysis-language">분석 언어</span><select id="analysis-locale"><option value="ko" data-label="ko">한국어</option><option value="ja" data-label="ja">일본어</option></select></label>
+        <label><span data-label="compare-profile">비교 프로필</span><select id="compare-profile"></select></label>
+      </div>
+      <table class="stats">
+        <thead><tr><th scope="col" data-label="metric">항목</th><th scope="col" data-label="active-profile">현재 프로필</th><th scope="col" data-label="compare-profile">비교 프로필</th></tr></thead>
+        <tbody id="stats"></tbody>
+      </table>
+      <details>
+        <summary data-label="overrides">생성에 적용할 문체 수정</summary>
+        <div class="columns" id="overrides"></div>
+        <p class="meta" data-label="overrides-note">위의 이름·설정 저장을 눌러 적용합니다.</p>
+      </details>
+    </section>
+    <section>
+      <h2 data-label="learning-import">학습 데이터 추가·복원</h2>
+      <label><span data-label="paste-examples">댓글 입력</span><textarea id="examples" rows="4"></textarea></label>
+      <p class="meta" data-label="paste-note">여러 댓글은 한 줄에 하나씩 입력하세요. 한 댓글의 줄바꿈을 보존하려면 아래에서 단일 입력을 선택하세요.</p>
+      <label class="checkbox"><input id="single-example" type="checkbox"><span data-label="single-example">한 댓글로 추가</span></label>
+      <div class="actions">
+        <button id="preview-text" type="button" data-label="inspect-import">추가 검토</button>
+        <label><span data-label="file">TXT, CSV, JSON</span><input type="file" id="import-file" accept=".txt,.csv,.json"></label>
+        <button id="preview-file" type="button" data-label="inspect-file">파일 검토</button>
+      </div>
+      <label><span data-label="import-target">가져올 프로필</span><select id="import-target"><option value="existing" data-label="active-profile">현재 프로필</option><option value="new" data-label="new-profile-restore">JSON에서 새 프로필 복원</option></select></label>
+      <label id="import-progress" hidden><span data-label="progress">처리 진행률</span><progress id="progress"></progress></label>
+      <p id="import-summary" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button id="commit-import" type="button" class="primary" data-label="commit-import" disabled>확인하고 추가</button>
+        <button id="cancel-import" type="button" data-label="cancel" disabled>취소</button>
+      </div>
+    </section>
+    <section id="sample-section" hidden>
+      <h2 data-label="sample-list">학습 데이터 관리</h2>
+      <div class="columns">
+        <label><span data-label="search-samples">검색</span><input id="search-samples" type="search" maxlength="120"></label>
+        <label><span data-label="text-language">댓글 언어</span><select id="filter-locale"><option value="" data-label="all">전체</option><option value="ko" data-label="ko">한국어</option><option value="ja" data-label="ja">일본어</option></select></label>
+        <label><span data-label="from-date">시작 날짜</span><input id="from-date" type="date"></label>
+        <label><span data-label="to-date">마지막 날짜</span><input id="to-date" type="date"></label>
+      </div>
+      <ul id="learned-samples" class="samples"></ul>
+      <p id="sample-count" class="meta" aria-live="polite"></p>
+      <div class="actions">
+        <button id="previous-page" type="button" data-label="previous-page">이전</button>
+        <button id="next-page" type="button" data-label="next-page">다음</button>
+        <button id="select-page" type="button" data-label="select-page">이 페이지 선택</button>
+        <button id="unselect" type="button" data-label="unselect">선택 해제</button>
+      </div>
+      <div class="actions">
+        <button id="delete-selected" type="button" data-label="delete-selected">선택 삭제</button>
+        <button id="reset-profile" type="button" data-label="reset-profile">학습 데이터 초기화</button>
+      </div>
+      <label><span data-label="transfer-profile">이동·복사할 프로필</span><select id="transfer-profile"></select></label>
+      <div class="actions">
+        <button id="move-samples" type="button" data-label="move-samples">선택 이동</button>
+        <button id="copy-samples" type="button" data-label="copy-samples">선택 복사</button>
+      </div>
+      <label class="checkbox"><input id="export-samples" type="checkbox"><span data-label="export-samples">내보낼 때 댓글 원문 포함</span></label>
+      <button id="download-profile" type="button" data-label="download-profile">프로필 내보내기</button>
+    </section>
+    <dialog id="sample-editor">
+      <form id="edit-sample-form">
+        <h2 data-label="edit-example">학습 댓글 편집</h2>
+        <label><span data-label="body">본문</span><textarea id="edit-example" rows="4" required maxlength="500"></textarea></label>
+        <label><span data-label="text-language">댓글 언어</span><select id="edit-locale"><option value="ko" data-label="ko">한국어</option><option value="ja" data-label="ja">일본어</option></select></label>
+        <p id="edit-status" role="status"></p>
+        <div class="actions">
+          <button type="submit" class="primary" data-label="save">저장</button>
+          <button id="close-editor" type="button" data-label="cancel">취소</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

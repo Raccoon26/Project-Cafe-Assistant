@@ -3,6 +3,7 @@ export const limits = { title: 120, body: 3000, style: 60, phrase: 32, candidate
 export const modelIds = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'] as const;
 export const styles = ['casual', 'friendly', 'polite', 'empathy', 'question', 'info', 'custom'] as const;
 export const lengths = ['auto', 'short', 'medium', 'long'] as const;
+export const purposes = ['auto', 'empathy', 'reaction', 'question', 'info', 'congrats', 'comfort', 'thanks', 'chat'] as const;
 export const languages = ['auto', 'ko', 'ja'] as const;
 export const sources = ['synthetic', 'public', 'private'] as const;
 export type Model = typeof modelIds[number];
@@ -13,6 +14,7 @@ type Language = typeof languages[number];
 export interface DraftOptions {
   language: Language;
   style: Style;
+  purpose?: typeof purposes[number];
   length: typeof lengths[number];
   count: number;
   emoji: number;
@@ -57,7 +59,7 @@ export const defaults: Settings = {
 };
 
 export type ErrorCode = 'invalid' | 'private' | 'sensitive' | 'language' | 'policy' | 'busy' |
-  'expired' | 'cancelled' | 'timeout' | 'quota' | 'credentials' | 'model' | 'network' | 'response';
+  'expired' | 'cancelled' | 'timeout' | 'quota' | 'credentials' | 'model' | 'network' | 'response' | 'duplicate';
 
 export class DraftError extends Error {
   constructor(readonly code: ErrorCode) { super(code); }
@@ -90,6 +92,7 @@ export function readOptions(value: unknown): DraftOptions {
   const x = record(value);
   const options = {
     language: choice(x.language, languages), style: choice(x.style, styles),
+    ...(x.purpose === undefined ? {} : { purpose: choice(x.purpose, purposes) }),
     length: choice(x.length, lengths), count: bounded(x.count, limits.candidates),
     emoji: bounded(x.emoji, 2, 0), custom: text(x.custom, limits.style),
     include: text(x.include, limits.phrase), exclude: text(x.exclude, limits.phrase)
@@ -158,27 +161,56 @@ function lengthLimit(length: DraftOptions['length']): number {
   return { auto: 155, short: 70, medium: 130, long: limits.output }[length];
 }
 
+export function similarity(a: string, b: string): number {
+  const grams = (text: string) => {
+    const letters = [...canonical(text)];
+    return new Set(letters.length < 2 ? letters : letters.slice(1).map((next, position) => letters[position] + next));
+  };
+  const first = grams(a), second = grams(b);
+  const both = [...first].filter(value => second.has(value)).length;
+  return both / Math.max(1, first.size + second.size - both);
+}
+
+export function validateCandidate(item: unknown, input: DraftInput, locale: Locale): string {
+  const { options } = input;
+  if (typeof item !== 'string') throw new DraftError('response');
+  const candidate = item.normalize('NFC').trim();
+  const key = canonical(candidate);
+  if (!key || candidate.length > lengthLimit(options.length) ||
+    (options.exclude && key.includes(canonical(options.exclude))) ||
+    (options.include && !key.includes(canonical(options.include))) ||
+    /(?:구매했|샀어요|써봤|써 봤|써 보니|사용해 봤|복용했|구입했|育てた|買った|買いました|購入した|使った|使いました|服用した|내 남편|우리 딸|우리 아들|私の夫|私の妻|私の娘|私の息子|내돈내산|広告ではない|광고 아니)/u.test(candidate) ||
+    /<(?:\/?[A-Za-z]|!)/u.test(candidate)) throw new DraftError('response');
+  const article = canonical(input.body);
+  if (key.length >= 18 && (article.includes(key) || similarity(candidate, input.body) >= 0.82)) {
+    throw new DraftError('response');
+  }
+  try {
+    inspect(candidate);
+    if (detectLanguage(candidate) !== locale) throw new DraftError('response');
+  } catch {
+    throw new DraftError('response');
+  }
+  return candidate;
+}
+
+export function distinguish(a: string, b: string, include: string): boolean {
+  const tag = canonical(include);
+  const left = tag ? canonical(a).replace(tag, '') : canonical(a);
+  const right = tag ? canonical(b).replace(tag, '') : canonical(b);
+  const ending = /(?:겠어요|겠네요|습니다|입니다|네요|어요|아요|でしたね|ですね|でした|です|ます)$/u;
+  return canonical(a) !== canonical(b) && similarity(left, right) < 0.72 &&
+    similarity(left.replace(ending, ''), right.replace(ending, '')) < 0.84;
+}
+
 export function validateCandidates(raw: unknown, input: DraftInput, locale: Locale): string[] {
   const { candidates } = record(raw);
-  const { options } = input;
-  if (!Array.isArray(candidates) || candidates.length !== options.count) throw new DraftError('response');
-  const seen = new Set<string>();
-  return candidates.map((item: unknown) => {
-    if (typeof item !== 'string') throw new DraftError('response');
-    const candidate = item.normalize('NFC').trim();
-    const key = canonical(candidate);
-    if (!key || candidate.length > lengthLimit(options.length) || seen.has(key) ||
-      (options.exclude && key.includes(canonical(options.exclude))) ||
-      (options.include && !key.includes(canonical(options.include))) ||
-      /(?:제가|저도|私も|私は).{0,18}(?:구매했|써봤|복용|구입했|育て|買った|使った|服用)/u.test(candidate) ||
-      /<(?:\/?[A-Za-z]|!)/u.test(candidate)) throw new DraftError('response');
-    try {
-      inspect(candidate);
-      if (detectLanguage(candidate) !== locale) throw new DraftError('response');
-    } catch {
-      throw new DraftError('response');
-    }
-    seen.add(key);
-    return candidate;
-  });
+  if (!Array.isArray(candidates) || candidates.length !== input.options.count) throw new DraftError('response');
+  const selected: string[] = [];
+  for (const value of candidates) {
+    const candidate = validateCandidate(value, input, locale);
+    if (selected.some(other => !distinguish(other, candidate, input.options.include))) throw new DraftError('response');
+    selected.push(candidate);
+  }
+  return selected;
 }
