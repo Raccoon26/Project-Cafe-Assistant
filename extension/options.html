@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Cafe Assistant</title>
+  <link rel="stylesheet" href="ui.css">
+  <script src="options.js" type="module"></script>
+</head>
+<body class="options">
+  <main>
+    <header class="heading"><h1 data-label="settings">설정</h1></header>
+    <nav aria-label="Settings">
+      <a href="#api" data-label="api">API</a>
+      <a href="#style-settings" data-label="style-settings">문체</a>
+      <a href="#usage" data-label="usage">사용량</a>
+      <a href="#privacy" data-label="privacy">개인정보</a>
+    </nav>
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <form id="settings">
+      <section id="api">
+        <h2 data-label="api">API</h2>
+        <p data-label="api-policy">개인용 배포에서는 실제 Gemini 연결이 잠겨 있습니다. Mock에서는 API 키가 필요 없습니다.</p>
+        <label><span data-label="api-key">API 키</span><input id="key" type="password" maxlength="160" autocomplete="off"></label>
+        <div class="actions">
+          <button id="remove-key" type="button" class="secondary" data-label="remove-key">키 삭제</button>
+          <button id="probe" type="button" class="secondary" data-label="probe" disabled>연결 확인</button>
+        </div>
+        <p class="meta" id="key-status"></p>
+        <label><span data-label="model">무료 검토 후보</span><select id="model"></select></label>
+        <label class="checkbox"><input id="free-confirmed" type="checkbox"><span data-label="confirmed">전용 프로젝트의 무료 자격과 청구 비활성화 상태를 확인했습니다.</span></label>
+      </section>
+      <section id="style-settings">
+        <h2 data-label="style-settings">문체</h2>
+        <div class="columns">
+          <label><span data-label="locale">화면 언어</span><select id="locale"><option value="ko">한국어</option><option value="ja">日本語</option></select></label>
+          <label><span data-label="theme">화면 테마</span><select id="theme"><option value="system" data-label="system">시스템</option><option value="light" data-label="light">라이트</option><option value="dark" data-label="dark">다크</option></select></label>
+        </div>
+        <div id="draft-options"></div>
+      </section>
+      <section id="usage">
+        <h2 data-label="usage">사용량</h2>
+        <p class="meta" id="usage-info"></p>
+        <div class="columns">
+          <label><span data-label="daily-calls">일일 호출 상한</span><input id="daily-calls" type="number" required min="1" max="100"></label>
+          <label><span data-label="daily-tokens">일일 토큰 상한</span><input id="daily-tokens" type="number" required min="1000" max="1000000"></label>
+          <label><span data-label="rpm">분당 호출 상한</span><input id="rpm" type="number" required min="1" max="30"></label>
+          <label><span data-label="tpm">분당 입력 토큰 상한</span><input id="tpm" type="number" required min="1000" max="1000000"></label>
+        </div>
+      </section>
+      <section id="privacy">
+        <h2 data-label="privacy">개인정보</h2>
+        <p data-label="private-info">원문과 초안은 브라우저 저장소에 남지 않습니다. 설정, 사용량, 입력한 키만 이 기기에 저장됩니다.</p>
+        <button id="clear" type="button" class="secondary" data-label="clear">로컬 데이터 초기화</button>
+      </section>
+      <button type="submit" class="primary" data-label="save">설정 저장</button>
+    </form>
+  </main>
+</body>
+</html>

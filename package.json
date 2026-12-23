@@ -1,0 +1,24 @@
+{
+  "name": "project-cafe-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts --max-warnings 0",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:browser": "npm run build && node --test tests/browser.mjs",
+    "verify": "node scripts/verify.mjs",
+    "package": "npm run build && node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "eslint": "9.39.4",
+    "playwright": "1.58.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.57.0"
+  }
+}

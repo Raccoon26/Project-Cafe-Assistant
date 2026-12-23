@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Project Cafe Assistant",
+  "version": "0.1.0",
+  "description": "Draft Korean and Japanese comments locally for manual review.",
+  "permissions": ["storage"],
+  "action": {"default_popup": "popup.html", "default_title": "Project Cafe Assistant"},
+  "background": {"service_worker": "worker.js", "type": "module"},
+  "options_ui": {"page": "options.html", "open_in_tab": true},
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none';"
+  }
+}
