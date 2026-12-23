@@ -13,7 +13,7 @@
 
 ## 개발
 
-Node.js 22 이상 및 npm이 필요합니다. 패키징에는 Python 3, 브라우저 통합 테스트에는 Playwright Chromium 또는 호환 Chromium이 필요합니다.
+Node.js 22.13 이상인 22.x 또는 Node.js 24 이상과 npm이 필요합니다. 패키징에는 Python 3, 브라우저 통합 테스트에는 Playwright Chromium 또는 호환 Chromium이 필요합니다.
 
 ```sh
 npm ci
