@@ -32,7 +32,7 @@ for (const permission of ['host_permissions', 'optional_host_permissions', 'cont
   assert(!(permission in manifest), permission);
 }
 assert.match(manifest.content_security_policy.extension_pages, /connect-src 'none'/u);
-for (const target of [manifest.background.service_worker, manifest.options_ui.page, manifest.action.default_popup]) {
+for (const target of [manifest.background.service_worker, manifest.options_ui.page, manifest.action.default_popup, "learning.html"]) {
   assert(existsSync(resolve('dist', target)), target);
 }
 const readme = readFileSync('README.md', 'utf8');

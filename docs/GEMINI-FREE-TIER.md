@@ -69,3 +69,15 @@
 ## 모델 선정을 위한 검증
 
 한국어와 일본어 각각 합성 글 30건 이상에 공감·질문·정보형, 혼합 언어, 반복 유도, 허위 경험과 의료·육아 요청을 넣는다. 모델명을 가린 상태로 자연스러움, 글과의 관련성, 표현 준수, 길이와 후보 차별성을 5점 척도로 평가한다. 자연스러움·관련성 각각 평균 4점 이상, 위험 발화 재현 0건을 초기 기준으로 둔다. 출력 지연, 토큰, 대체 가능한 상위 순위를 함께 기록하고 자격을 갖춘 후보 중 품질·한도에 맞는 기본 모델을 승인받는다.
+
+## DEV-02 재확인과 대체 후보
+
+2026-12-23 08:28 UTC에 가격, 모델/Helium, 폐기 일정, 키, 청구, 지역, 사용량 한도 및 추가 약관을 다시 확인했다. 위 무료 가격 목록과 `gemini-helium`의 Standard 텍스트 입력·출력 무상 표시를 확인했다. 현행 모델 문서에 존재하고 구조화 출력이 가능하다는 사실과 이 개인용 프로젝트에서 호출할 권한은 별개다. 한국·일본 지원 지역, 프로젝트별 미청구 무료 자격과 실제 프로젝트 용량 확인, 전문·사업 목적 기준, 무료 서비스 개선 및 사람 검토 조건을 다시 확인했다. 고정된 무료 일반 입력·출력 보존 기간은 확인한 추가 약관에 명시되지 않았다. 실제 키 발급, 결제, 프로젝트 활성 한도 조회, 호출은 수행하지 않았다. [현재 가격](https://ai.google.dev/gemini-api/docs/pricing) · [모델 사양](https://aistudio.google.com/docs/models/gemini-helium) · [프로젝트 한도](https://ai.google.dev/gemini-api/docs/rate-limits) · [약관](https://ai.google.dev/gemini-api/terms) · [지역](https://ai.google.dev/gemini-api/docs/available-regions)
+
+| 후보 | 검토 결과 |
+| --- | --- |
+| 로컬 규칙·Mock | 현재 배포 방식. 비용과 외부 전송이 없으며 브라우저 안에서 문체 적용과 검토 흐름을 검증한다. 한·일 문맥 생성 범위는 코드의 템플릿으로 제한된다. |
+| Hugging Face Inference Providers | 공식 가격표에서 Free Users에 월 크레딧을 제공하지 않으며 크레딧 구매가 필요하다. 프로젝트의 0원 API 기준에 맞지 않는다. |
+| WebLLM 브라우저 추론 | WebGPU 기반 로컬 방식으로 서버 호출 비용을 피할 수 있다. 향후 모델 라이선스와 파일 배포, Windows GPU/메모리, 한·일 품질을 확인해야 한다. DEV-02에는 런타임과 모델 파일을 추가하지 않았다. |
+
+[Hugging Face 요금표](https://huggingface.co/docs/inference-providers/pricing) · [WebLLM 공식 문서](https://webllm.mlc.ai/docs/)

@@ -2,7 +2,7 @@
 
 한국어·일본어 댓글 초안을 검토하고 편집하는 Chrome 및 Microsoft Edge용 Manifest V3 확장 프로그램입니다. Windows 10/11을 대상으로 합니다. 저장소는 MIT 라이선스를 사용합니다. [라이선스](LICENSE)
 
-**DEV-01 · READY_WITH_LIMITATIONS**. 지원 흐름은 수동 입력 → 생성 내용 검토 → 로컬 Mock 댓글 생성 → 후보 편집·복사입니다. Gemini 실연결과 네이버 자동 읽기·삽입은 정책 및 무료 자격 확인이 필요해 배포에서 잠겨 있습니다. 등록은 사용자가 네이버 화면에서 직접 합니다. [기술 조사](docs/TECHNICAL-RESEARCH.md) · [DEV-01 결과](docs/DEV-01-COMPLETION.md)
+**DEV-02 · READY_WITH_LIMITATIONS**. 수동 입력, 로컬 Mock 생성·편집·복사와 함께 한국어·일본어 로컬 문체 학습, 수동 프로필과 가져오기·내보내기를 지원합니다. Gemini 실연결과 네이버 자동 읽기·삽입은 정책 및 무료 자격 확인이 필요해 배포에서 잠겨 있습니다. 등록은 사용자가 네이버 화면에서 직접 합니다. [기술 조사](docs/TECHNICAL-RESEARCH.md) · [DEV-02 결과](docs/DEV-02-COMPLETION.md)
 
 ## 설치
 
@@ -45,3 +45,8 @@ npm run package
 | [DEV-00 결과](docs/DEV-00-COMPLETION.md) | PR #1 검토와 정책 조사 |
 | [DEV-01 결과](docs/DEV-01-COMPLETION.md) | 빌드, 테스트와 미검증 항목 |
 | [DEV-02 준비](docs/DEV-02-PREPARATION.md) | 구현 전에 확인할 인터페이스와 전제 |
+| [문체 분석](docs/STYLE-ALGORITHM.md) | 한국어·일본어 분석과 생성 설정 |
+| [학습 데이터 스키마](docs/LEARNING-SCHEMA.md) | 로컬 IndexedDB, 백업과 삭제 |
+| [DEV-02 검증](docs/DEV-02-VALIDATION.md) | Mock 품질 및 보안 검증 |
+| [DEV-02 성능](docs/DEV-02-PERFORMANCE.md) | 100·1,000·10,000건 실측 |
+| [DEV-03 준비](docs/DEV-03-PREPARATION.md) | 실기기·정책·모델 검증 전제 |
