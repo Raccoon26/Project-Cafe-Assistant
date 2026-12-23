@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Cafe Assistant</title>
+  <link rel="stylesheet" href="ui.css">
+  <script src="popup.js" type="module"></script>
+</head>
+<body class="popup">
+  <main>
+    <header class="heading">
+      <h1 data-label="title">댓글 초안</h1>
+      <button id="open-settings" class="secondary" type="button" data-label="settings">설정</button>
+    </header>
+    <p id="summary" class="meta"></p>
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <form id="article">
+      <div class="section-heading">
+        <h2 data-label="article">게시글 확인</h2>
+        <button id="sample" class="secondary" type="button" data-label="sample">예시 불러오기</button>
+      </div>
+      <label><span data-label="source">공개 범위</span>
+        <select id="source">
+          <option value="public" data-label="public">권한을 가진 공개 텍스트</option>
+          <option value="synthetic" data-label="synthetic">합성 테스트 텍스트</option>
+          <option value="private" data-label="private">비공개·회원 전용·불명</option>
+        </select>
+      </label>
+      <label><span data-label="article-title">제목</span><input id="post-title" maxlength="120"></label>
+      <label><span data-label="body">본문</span><textarea id="body" maxlength="3000" rows="4" required></textarea></label>
+      <p class="meta" data-label="manual">게시글은 직접 입력합니다. 네이버 읽기와 입력창 삽입은 잠겨 있습니다.</p>
+      <div id="draft-options"></div>
+      <button type="submit" class="primary" data-label="review">생성 내용 검토</button>
+    </form>
+    <section id="review-panel" hidden>
+      <h2 id="review-title" tabindex="-1" data-label="review">생성 내용 검토</h2>
+      <p id="destination" class="meta"></p>
+      <pre id="preview" tabindex="0"></pre>
+      <div class="actions">
+        <button id="back" class="secondary" type="button" data-label="back">뒤로</button>
+        <button id="generate" class="primary" type="button" data-label="generate">확인하고 생성</button>
+        <button id="cancel" class="secondary" type="button" data-label="cancel" hidden>취소</button>
+      </div>
+    </section>
+    <section id="results" hidden>
+      <h2 id="results-title" tabindex="-1" data-label="results">댓글 후보</h2>
+      <div id="candidates" class="candidates" role="group" aria-labelledby="results-title"></div>
+      <label><span data-label="edit">댓글 편집</span><textarea id="draft" rows="4" maxlength="500"></textarea></label>
+      <div class="actions">
+        <button id="copy" type="button" class="primary" data-label="copy">복사</button>
+        <button id="regenerate" type="button" class="secondary" data-label="regenerate">다시 생성</button>
+        <button id="restore" type="button" class="secondary" data-label="restore" hidden>이전 후보 복원</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
