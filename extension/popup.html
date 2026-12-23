@@ -30,6 +30,8 @@
       <label><span data-label="article-title">제목</span><input id="post-title" maxlength="120"></label>
       <label><span data-label="body">본문</span><textarea id="body" maxlength="3000" rows="4" required></textarea></label>
       <p class="meta" data-label="manual">게시글은 직접 입력합니다. 네이버 읽기와 입력창 삽입은 잠겨 있습니다.</p>
+      <label id="learning-choice" hidden><span data-label="active-profile">현재 프로필</span><select id="draft-profile"></select></label>
+      <label id="profile-emoji-option" class="checkbox" hidden><input id="profile-emoji" type="checkbox" checked><span data-label="profile-emoji">이모지를 끈 상태에서 프로필 선호 반영</span></label>
       <div id="draft-options"></div>
       <button type="submit" class="primary" data-label="review">생성 내용 검토</button>
     </form>
@@ -50,7 +52,15 @@
       <div class="actions">
         <button id="copy" type="button" class="primary" data-label="copy">복사</button>
         <button id="regenerate" type="button" class="secondary" data-label="regenerate">다시 생성</button>
+        <button id="learn-edit" hidden type="button" class="secondary" data-label="learn-edit">편집본 학습 추가</button>
         <button id="restore" type="button" class="secondary" data-label="restore" hidden>이전 후보 복원</button>
+      </div>
+      <div id="learn-confirm-area" class="notice" hidden>
+        <p data-label="confirm-edit">직접 수정했고 이용 권한이 있는 댓글을 이 프로필의 로컬 학습에 추가할까요?</p>
+        <div class="actions">
+          <button id="confirm-learn-edit" type="button" class="primary" data-label="confirm-learn">확인하고 추가</button>
+          <button id="cancel-learn-edit" type="button" data-label="cancel">취소</button>
+        </div>
       </div>
     </section>
   </main>

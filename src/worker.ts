@@ -5,6 +5,18 @@ import type { DraftInput, Locale, Settings } from './domain.js';
 import { apiOrigin, gemini, liveAvailable, mock, outputTokens, requestBody } from './provider.js';
 import { dailyUsage, reserve } from './usage.js';
 import type { Usage } from './usage.js';
+import { addExamples, clearLearning, getLearning, getSelected } from './learning-store.js';
+import { duplicateKey, example, infer } from './style.js';
+import type { StyleHint } from './style.js';
+import type { LearnedProfile } from './learning-store.js';
+
+function styleHint(profile: LearnedProfile, input: DraftInput, locale: Locale, learnEmoji: boolean): StyleHint {
+  const hint = { ...infer(profile.totals[locale]), ...profile.preferences.hint };
+  if (input.options.length !== 'auto') delete hint.length;
+  if (input.options.style !== 'friendly') delete hint.register;
+  if (!learnEmoji || input.options.emoji !== 0) delete hint.emoji;
+  return hint;
+}
 
 interface Saved {
   settings?: Settings;
@@ -23,6 +35,9 @@ interface Review {
   body: object;
   inputTokens: number;
   tokens: number;
+  hint: StyleHint;
+  profile?: string;
+  profileEmoji: boolean;
 }
 
 const ready = chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
@@ -43,17 +58,28 @@ async function status() {
 
 async function prepare(data: Record<string, unknown>): Promise<Review> {
   const { settings = defaults, key } = await saved();
-  const input = readInput(data.input);
+  let input = readInput(data.input);
   inspectInput(input);
   const locale = input.options.language === 'auto' ? detectLanguage(input.title + input.body) : input.options.language;
   const mode = data.mode === 'live' ? 'live' : 'mock';
   if (mode === 'live' && (!liveAvailable || input.source !== 'synthetic')) throw new DraftError('policy');
   if (mode === 'live' && (!settings.freeConfirmed || !key)) throw new DraftError('credentials');
-  const body = requestBody(input, locale);
+  const useProfile = data.profile !== 'none';
+  const learned = useProfile ? await getSelected(typeof data.profile === 'string' ? data.profile : undefined) : undefined;
+  const profileEmoji = data.profileEmoji !== false;
+  const hint = learned ? styleHint(learned, input, locale, profileEmoji) : {};
+  if (learned) {
+    input = readInput({ ...input, options: {
+      ...input.options, include: input.options.include || learned.preferences.include,
+      exclude: input.options.exclude || learned.preferences.exclude
+    } });
+    inspectInput(input);
+  }
+  const body = requestBody(input, locale, hint);
   const inputTokens = new TextEncoder().encode(JSON.stringify(body)).length;
   return {
     id: crypto.randomUUID(), expires: Date.now() + 120000,
-    input, locale, mode, settings, body, inputTokens, tokens: inputTokens + outputTokens
+    input, locale, mode, settings, body, inputTokens, tokens: inputTokens + outputTokens, hint, profile: learned?.id, profileEmoji
   };
 }
 
@@ -64,6 +90,13 @@ async function run(review: Review, controller: AbortController): Promise<string[
   if (review.mode === 'live' && (!liveAvailable || !review.settings.freeConfirmed || !state.key)) {
     throw new DraftError('policy');
   }
+  if (review.profile) {
+    const current = await getSelected(review.profile);
+    if (!current || JSON.stringify(styleHint(current, review.input, review.locale, review.profileEmoji)) !== JSON.stringify(review.hint)) {
+      throw new DraftError('expired');
+    }
+  }
+  controller.signal.throwIfAborted();
   const field = review.mode === 'live' ? 'liveUsage' : 'mockUsage';
   const now = Date.now();
   const baseline = dailyUsage(state[field], now);
@@ -74,7 +107,7 @@ async function run(review: Review, controller: AbortController): Promise<string[
     controller.signal.throwIfAborted();
     const result = review.mode === 'live' ?
       await gemini(review.settings.model, state.key ?? '', review.body, controller.signal) :
-      await mock(review.input, review.locale, controller.signal);
+      await mock(review.input, review.locale, controller.signal, review.hint);
     controller.signal.throwIfAborted();
     const candidates = validateCandidates(result.output, review.input, review.locale);
     const measured = 'tokens' in result ? result.tokens as number | undefined : undefined;
@@ -105,6 +138,7 @@ chrome.runtime.onConnect.addListener(port => {
   let request: AbortController | undefined;
   let revision = 0;
   let connected = true;
+  let issued: string[][] = [];
   const post = (message: object) => {
     if (connected) port.postMessage(message);
   };
@@ -150,7 +184,10 @@ chrome.runtime.onConnect.addListener(port => {
     if (options && (data.type === 'removeKey' || data.type === 'clear')) {
       await ready;
       if (active) throw new DraftError('busy');
-      if (data.type === 'clear') await chrome.storage.local.clear();
+      if (data.type === 'clear') {
+        await clearLearning();
+        await chrome.storage.local.clear();
+      }
       else {
         const { settings = defaults } = await saved();
         await chrome.storage.local.remove('key');
@@ -160,6 +197,16 @@ chrome.runtime.onConnect.addListener(port => {
     }
     if (options && data.type === 'probe') throw new DraftError('policy');
     if (!popup) throw new DraftError('invalid');
+    if (data.type === 'learningChoices') {
+      const learning = await getLearning();
+      return { enabled: learning.enabled, defaultId: learning.defaultId, profiles: learning.profiles.map(({ id, name }) => ({ id, name })) };
+    }
+    if (data.type === 'learnEdited') {
+      if (data.confirm !== true || typeof data.profile !== 'string' || typeof data.original !== 'string' ||
+        typeof data.edited !== 'string' || !issued.flat().includes(data.original) ||
+        duplicateKey(data.original) === duplicateKey(data.edited)) throw new DraftError('invalid');
+      return addExamples(data.profile, [example(data.edited)]);
+    }
     if (data.type === 'cancel') {
       invalidate();
       return null;
@@ -174,7 +221,7 @@ chrome.runtime.onConnect.addListener(port => {
       return {
         id: review.id, input: review.input, locale: review.locale, mode: review.mode,
         target: review.mode === 'mock' ? 'local' : apiOrigin, model: review.settings.model,
-        tokens: review.tokens
+        tokens: review.tokens, hint: review.hint
       };
     }
     if (data.type === 'generate') {
@@ -185,7 +232,9 @@ chrome.runtime.onConnect.addListener(port => {
       const controller = new AbortController();
       active = request = controller;
       try {
-        return await run(review, controller);
+        const values = await run(review, controller);
+        issued = [values, ...issued.slice(0, 1)];
+        return values;
       } finally {
         if (active === controller) active = undefined;
         request = undefined;

@@ -1,4 +1,4 @@
-import { DraftError, modelIds, styles, lengths, languages } from './domain.js';
+import { DraftError, modelIds, styles, lengths, languages, purposes } from './domain.js';
 import type { DraftOptions, ErrorCode, Locale, Settings } from './domain.js';
 import type { Usage } from './usage.js';
 
@@ -10,7 +10,20 @@ export interface Status {
   live: Usage;
 }
 
-const labels: Record<string, readonly [string, string]> = {
+export const labels: Record<string, readonly [string, string]> = {
+  duplicate: ['같은 댓글이 이미 있습니다.', '同じコメントがすでにあります。'],
+  learning: ['문체 학습', '文体学習'],
+  'active-profile': ['현재 프로필', '現在のプロファイル'],
+  'profile-emoji': ['기본값이면 프로필 이모지 선호 반영', '既定値の場合は学習した絵文字設定を適用'],
+  period: ['마침표', '句点'], exclaim: ['느낌표', '感嘆符'], ellipsis: ['말줄임표', '省略記号'],
+  'learning-none': ['문체 학습 사용 안 함', '学習スタイルを使わない'],
+  'learn-edit': ['편집본 학습 추가', '編集した文を学習に追加'],
+  'confirm-edit': ['직접 수정했고 이용 권한이 있는 댓글을 이 프로필의 로컬 학습에 추가할까요?', '自分で編集し利用権限のあるコメントを、このプロファイルのローカル学習に追加しますか？'],
+  'confirm-learn': ['확인하고 추가', '確認して追加'],
+  'learned-added': ['편집본을 추가했습니다.', '編集した文を追加しました。'],
+  purpose: ['댓글 목적', 'コメントの目的'],
+  reaction: ['짧은 반응', '短い反応'], congrats: ['축하', 'お祝い'], comfort: ['위로', '励まし'],
+  thanks: ['감사', '感謝'], chat: ['일반 대화', '会話'],
   title: ['댓글 초안', 'コメント下書き'], settings: ['설정', '設定'],
   article: ['게시글 확인', '投稿の確認'], sample: ['예시 불러오기', '例文を読み込む'],
   source: ['공개 범위', '公開範囲'], public: ['권한을 가진 공개 텍스트', '利用権限のある公開テキスト'],
@@ -32,9 +45,9 @@ const labels: Record<string, readonly [string, string]> = {
   system: ['시스템', 'システム'], light: ['라이트', 'ライト'], dark: ['다크', 'ダーク'],
   'daily-calls': ['일일 호출 상한', '1 日の呼び出し上限'], 'daily-tokens': ['일일 토큰 상한', '1 日のトークン上限'],
   rpm: ['분당 호출 상한', '1 分の呼び出し上限'], tpm: ['분당 입력 토큰 상한', '1 分の入力トークン上限'],
-  'private-info': ['원문과 초안은 브라우저 저장소에 남지 않습니다. 설정, 사용량, 입력한 키만 이 기기에 저장됩니다.', '原文や下書きはブラウザーの保存領域に残りません。設定、使用量、入力したキーだけを端末に保存します。'],
+  'private-info': ['학습에 추가한 댓글만 기기에 저장됩니다. 게시글과 추가하지 않은 초안은 저장하지 않습니다.', '学習に追加したコメントだけを端末に保存します。投稿本文と未追加の下書きは保存しません。'],
   clear: ['로컬 데이터 초기화', 'ローカルデータを初期化'], save: ['설정 저장', '設定を保存'],
-  'confirm-clear': ['이 확장의 키, 설정, 사용량을 초기화할까요?', 'この拡張機能のキー、設定、使用量を初期化しますか？'],
+  'confirm-clear': ['이 확장의 키, 설정, 사용량, 문체 프로필과 학습 댓글을 초기화할까요?', 'この拡張機能のキー、設定、使用量、学習データを初期化しますか？'],
   'confirm-sample': ['현재 입력을 예시로 바꿀까요?', '入力内容を例文で置き換えますか？'],
   saved: ['저장했습니다.', '保存しました。'], copied: ['복사했습니다.', 'コピーしました。'],
   'copy-error': ['복사할 수 없습니다. 내용을 선택해 직접 복사하세요.', 'コピーできませんでした。テキストを選択してコピーしてください。'],
@@ -120,6 +133,7 @@ export function mountOptions(collapsible: boolean) {
   grid.className = 'columns';
   grid.append(
     selectField('language', 'text-language', languages), selectField('style', 'style', styles),
+    selectField('purpose', 'purpose', purposes),
     selectField('length', 'length', lengths), selectField('count', 'count', ['1', '2', '3', '4', '5']),
     selectField('emoji', 'emoji', ['0', '1', '2'])
   );
@@ -143,6 +157,7 @@ export function readDraftOptions(): DraftOptions {
   return {
     language: select('language').value as DraftOptions['language'],
     style: select('style').value as DraftOptions['style'],
+    purpose: select('purpose').value as DraftOptions['purpose'],
     length: select('length').value as DraftOptions['length'],
     count: Number(select('count').value), emoji: Number(select('emoji').value),
     custom: field('custom').value, include: field('include').value, exclude: field('exclude').value
@@ -150,6 +165,7 @@ export function readDraftOptions(): DraftOptions {
 }
 
 export function writeDraftOptions(options: DraftOptions) {
+  field('purpose').value = options.purpose ?? 'auto';
   for (const [id, value] of Object.entries(options)) field(id).value = String(value);
 }
 
