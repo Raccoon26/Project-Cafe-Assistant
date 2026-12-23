@@ -1,6 +1,6 @@
 # 아키텍처 비교와 권장안
 
-A안인 Manifest V3 브라우저 확장 단독 구성을 승인 후보로 권장한다. 텍스트 추출, 로컬 정책 검사와 문체 계산, 검토 UI, Gemini 요청, 삽입을 브라우저 안에서 처리할 수 있다. 설치 항목이 적고 브라우저 밖의 상주 프로세스가 없다.
+사용자가 A안인 Manifest V3 브라우저 확장 단독 구성과 MIT를 채택했다. 텍스트 추출, 로컬 정책 검사와 문체 계산, 검토 UI, Gemini 요청, 삽입을 브라우저 안에서 처리할 수 있다. 설치 항목이 적고 브라우저 밖의 상주 프로세스가 없다.
 
 | 비교 항목 | A. 확장 단독 | B. 확장 + 로컬 Python | C. 확장 + Native Messaging |
 | --- | --- | --- | --- |
@@ -35,4 +35,4 @@ A안 추정치는 압축 0.1~1 MB, 설치 파일 0.3~3 MB, 팝업·워커 활성
 | Apache-2.0 | 변경 표시와 관련 고지를 유지하며 명시적 특허 허여 조항을 포함한다. |
 | GPL-3.0 | 해당 파생물의 배포 시 대응 소스와 동일 라이선스 의무를 포함한다. |
 
-간단한 재사용을 희망한다면 MIT를 후보로 권장한다. 공개 저장소 상태와 라이선스 확정은 별개다. A안과 라이선스는 사용자 승인 대기 중이며 `LICENSE` 파일은 승인 후 추가한다. 2026-12-23 확인. [MIT](https://api.github.com/licenses/mit) · [Apache-2.0](https://api.github.com/licenses/apache-2.0) · [GPL-3.0](https://api.github.com/licenses/gpl-3.0)
+MIT를 확정하고 저장소에 라이선스 전문을 두었다. [LICENSE](../LICENSE) 2026-12-23 확인. [MIT](https://api.github.com/licenses/mit) · [Apache-2.0](https://api.github.com/licenses/apache-2.0) · [GPL-3.0](https://api.github.com/licenses/gpl-3.0)

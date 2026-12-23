@@ -19,4 +19,4 @@ Windows 10/11의 Chrome과 Microsoft Edge를 대상으로 합니다. DEV-00는 �
 | [테스트 계획](docs/TEST-PLAN.md) | 합성 검증과 Windows 사용자 검증 |
 | [DEV-00 완료 기록](docs/DEV-00-COMPLETION.md) | 현재 판정과 승인 항목 |
 
-DEV-00 문서 검증에는 Git과 Python 3 표준 라이브러리만 사용합니다. 저장소 루트에서 `git diff --check`와 `git diff --cached --check`로 작업 중인 변경을 검사합니다. 실제 게시글, 브라우저 프로필, API 키, 개인 학습 데이터는 저장소 밖의 사용자 환경에 보관합니다. 라이선스는 사용자 승인 후 추가합니다.
+DEV-00 문서 검증에는 Git과 Python 3 표준 라이브러리만 사용합니다. 저장소 루트에서 `git diff --check`와 `git diff --cached --check`로 작업 중인 변경을 검사합니다. 실제 게시글, 브라우저 프로필, API 키, 개인 학습 데이터는 저장소 밖의 사용자 환경에 보관합니다. [MIT 라이선스](LICENSE)를 적용합니다.
